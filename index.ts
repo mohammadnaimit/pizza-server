@@ -396,3 +396,5 @@ app.get("/orders", requireUser, async (_req, res) => {
 app.listen(port, () => {
   console.log(`Pizza Hub API listening on port ${port}`);
 });
+
+export default app
