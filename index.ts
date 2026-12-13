@@ -41,13 +41,22 @@ const orderCollection = db.collection("Orders");
 const auth = betterAuth({
   baseURL: process.env.BETTER_AUTH_URL as string,
   secret: process.env.BETTER_AUTH_SECRET as string,
+  trustedOrigins: [new URL(process.env.BETTER_AUTH_URL as string).origin],
   emailAndPassword: { enabled: true },
   user: {
     additionalFields: {
       role: {
         type: ["Customer", "Vendor"],
         input: true,
+        required: false,
+        defaultValue: "Customer",
       },
+    },
+  },
+  socialProviders: {
+    google: {
+      clientId: process.env.GOOGLE_CLIENT_ID as string,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
     },
   },
   database: mongodbAdapter(db, { client }),
