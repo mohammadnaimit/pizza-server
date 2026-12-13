@@ -28,12 +28,9 @@ app.use(express.json({ limit: "13mb" }));
 
 const client = new MongoClient(process.env.MONGODB_URI as string);
 
-export async function connectToMongoDB() {
-  await client.connect();
-  return client;
-}
-
-connectToMongoDB();
+client.connect().catch((error: unknown) => {
+  console.error("Could not connect to MongoDB:", error);
+});
 const db = client.db("PizzaHub");
 const pizzaCollecton = db.collection("PizzaHub");
 const orderCollection = db.collection("Orders");
@@ -41,7 +38,6 @@ const orderCollection = db.collection("Orders");
 const auth = betterAuth({
   baseURL: process.env.BETTER_AUTH_URL as string,
   secret: process.env.BETTER_AUTH_SECRET as string,
-  trustedOrigins: [new URL(process.env.BETTER_AUTH_URL as string).origin],
   emailAndPassword: { enabled: true },
   user: {
     additionalFields: {
@@ -51,12 +47,6 @@ const auth = betterAuth({
         required: false,
         defaultValue: "Customer",
       },
-    },
-  },
-  socialProviders: {
-    google: {
-      clientId: process.env.GOOGLE_CLIENT_ID as string,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
     },
   },
   database: mongodbAdapter(db, { client }),
@@ -403,10 +393,6 @@ app.get("/orders", requireUser, async (_req, res) => {
   res.send(result);
 });
 
-app.get("/", (req: Request, res: Response) => {
-  res.send("Hello World!");
-});
-
 app.listen(port, () => {
-  console.log(`Example app listening on port ${port}`)
-})
+  console.log(`Pizza Hub API listening on port ${port}`);
+});
