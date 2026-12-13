@@ -26,12 +26,22 @@ app.use(
 
 app.use(express.json({ limit: "13mb" }));
 
-const client = new MongoClient(process.env.MONGODB_URI as string);
+const uri = process.env.MONGODB_URI as string;
 
-client.connect().catch((error: unknown) => {
-  console.error("Could not connect to MongoDB:", error);
+if (!uri) {
+  throw new Error("Missing MONGO_URI environment variable");
+}
+
+
+const client = new MongoClient(uri, {
+  maxPoolSize: 10
 });
-const db = client.db("PizzaHub");
+
+
+
+const clientPromise = client.connect();
+
+const db = (await clientPromise).db("PizzaHub");
 const pizzaCollecton = db.collection("PizzaHub");
 const orderCollection = db.collection("Orders");
 
